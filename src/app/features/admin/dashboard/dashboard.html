@@ -1,0 +1,197 @@
+<!-- src/app/features/admin/dashboard/dashboard.component.html -->
+
+<div class="p-8">
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-gray-900 mb-2">Dashboard</h1>
+      <p class="text-gray-600">Welcome back! Here's an overview of your business.</p>
+    </div>
+  
+    <!-- Content States -->
+    @if (loading) {
+      <!-- Loading State -->
+      <app-loader></app-loader>
+    } @else {
+      <!-- Dashboard Content -->
+      <div>
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <!-- Total Restaurants -->
+          <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-primary-600">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-gray-600 text-sm font-medium mb-1">Total Restaurants</p>
+                <p class="text-3xl font-bold text-gray-900">{{ stats.totalRestaurants }}</p>
+              </div>
+              <div class="text-4xl">🏪</div>
+            </div>
+          </div>
+  
+          <!-- Total Orders -->
+          <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-blue-600">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-gray-600 text-sm font-medium mb-1">Total Orders</p>
+                <p class="text-3xl font-bold text-gray-900">{{ stats.totalOrders }}</p>
+              </div>
+              <div class="text-4xl">📦</div>
+            </div>
+          </div>
+  
+          <!-- Pending Orders -->
+          <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-yellow-600">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-gray-600 text-sm font-medium mb-1">Pending Orders</p>
+                <p class="text-3xl font-bold text-gray-900">{{ stats.pendingOrders }}</p>
+              </div>
+              <div class="text-4xl">⏳</div>
+            </div>
+          </div>
+  
+          <!-- Total Revenue -->
+          <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-green-600">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-gray-600 text-sm font-medium mb-1">Total Revenue</p>
+                <p class="text-3xl font-bold text-gray-900">₹{{ stats.totalRevenue.toFixed(2) }}</p>
+              </div>
+              <div class="text-4xl">💰</div>
+            </div>
+          </div>
+        </div>
+  
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <a routerLink="/admin/restaurants/create" 
+             class="bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-xl shadow-md p-6 hover:shadow-lg transition-shadow">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-white text-sm font-medium mb-1 opacity-90">Quick Action</p>
+                <p class="text-xl font-bold">Add New Restaurant</p>
+              </div>
+              <div class="text-4xl">➕</div>
+            </div>
+          </a>
+  
+          <a routerLink="/admin/restaurants" 
+             class="bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl shadow-md p-6 hover:shadow-lg transition-shadow">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-white text-sm font-medium mb-1 opacity-90">Manage</p>
+                <p class="text-xl font-bold">My Restaurants</p>
+              </div>
+              <div class="text-4xl">🏪</div>
+            </div>
+          </a>
+  
+          <a [routerLink]="restaurants.length > 0 ? ['/admin/restaurants', restaurants[0].id, 'orders'] : []"
+             class="bg-gradient-to-r from-green-600 to-green-700 text-white rounded-xl shadow-md p-6 hover:shadow-lg transition-shadow">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-white text-sm font-medium mb-1 opacity-90">View</p>
+                <p class="text-xl font-bold">Recent Orders</p>
+              </div>
+              <div class="text-4xl">📋</div>
+            </div>
+          </a>
+        </div>
+  
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- My Restaurants -->
+          <div class="bg-white rounded-xl shadow-md p-6">
+            <div class="flex items-center justify-between mb-6">
+              <h2 class="text-xl font-bold text-gray-900">My Restaurants</h2>
+              <a routerLink="/admin/restaurants" class="text-primary-600 hover:text-primary-700 font-medium text-sm">
+                View All →
+              </a>
+            </div>
+  
+            @if (restaurants.length === 0) {
+              <div class="text-center py-8">
+                <span class="text-4xl mb-3 block">🏪</span>
+                <p class="text-gray-600 mb-4">No restaurants yet</p>
+                <a routerLink="/admin/restaurants/create" class="btn-primary">
+                  Create Restaurant
+                </a>
+              </div>
+            } @else {
+              <div class="space-y-4">
+                @for (restaurant of restaurants; track restaurant.id) {
+                  <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                    <div class="flex items-center gap-4">
+                      <img 
+                        [src]="restaurant.imageUrl || 'https://placehold.co/60x60?text=Restaurant'"
+                        [alt]="restaurant.name"
+                        class="w-16 h-16 object-cover rounded-lg"
+                      />
+                      <div class="flex-1">
+                        <h3 class="font-bold text-gray-900">{{ restaurant.name }}</h3>
+                        <p class="text-sm text-gray-600">{{ restaurant.totalMenuItems }} menu items</p>
+                        <div class="flex items-center gap-2 mt-1">
+                          <span class="text-xs px-2 py-1 rounded-full"
+                                [class.bg-green-100]="restaurant.isActive"
+                                [class.text-green-800]="restaurant.isActive"
+                                [class.bg-red-100]="!restaurant.isActive"
+                                [class.text-red-800]="!restaurant.isActive">
+                            {{ restaurant.isActive ? 'Active' : 'Inactive' }}
+                          </span>
+                          <span class="text-xs text-gray-500">⭐ {{ restaurant.rating || 'New' }}</span>
+                        </div>
+                      </div>
+                      <div class="flex gap-2">
+                        <a [routerLink]="['/admin/restaurants', restaurant.id, 'menu']"
+                           class="text-primary-600 hover:text-primary-700 text-sm font-medium">
+                          Menu
+                        </a>
+                        <a [routerLink]="['/admin/restaurants', restaurant.id, 'orders']"
+                           class="text-blue-600 hover:text-blue-700 text-sm font-medium">
+                          Orders
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+  
+          <!-- Recent Orders -->
+          <div class="bg-white rounded-xl shadow-md p-6">
+            <div class="flex items-center justify-between mb-6">
+              <h2 class="text-xl font-bold text-gray-900">Recent Orders</h2>
+            </div>
+  
+            @if (recentOrders.length === 0) {
+              <div class="text-center py-8">
+                <span class="text-4xl mb-3 block">📋</span>
+                <p class="text-gray-600">No orders yet</p>
+              </div>
+            } @else {
+              <div class="space-y-4">
+                @for (order of recentOrders; track order.id) {
+                  <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between mb-2">
+                      <div>
+                        <p class="font-bold text-gray-900">Order #{{ order.id }}</p>
+                        <p class="text-sm text-gray-600">{{ order.userName }}</p>
+                      </div>
+                      <span [class]="getStatusColor(order.status)"
+                            class="px-3 py-1 rounded-full text-xs font-semibold">
+                        {{ order.status }}
+                      </span>
+                    </div>
+                    <div class="flex items-center justify-between text-sm">
+                      <span class="text-gray-600">{{ order.items.length }} items</span>
+                      <span class="font-bold text-primary-600">₹{{ order.totalAmount }}</span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2">{{ order.orderDate | date:'short' }}</p>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+  

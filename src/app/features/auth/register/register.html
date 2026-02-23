@@ -1,0 +1,139 @@
+<!-- src/app/features/auth/register/register.component.html -->
+<div class="min-h-screen bg-gradient-to-br from-primary-50 to-secondary-50 flex items-center justify-center p-4">
+    <div class="card max-w-2xl w-full">
+      <!-- Header -->
+      <div class="text-center mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">Create Account</h1>
+        <p class="text-gray-600">Join us and start ordering delicious food</p>
+      </div>
+  
+      <!-- Register Form -->
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          
+          <!-- Username -->
+          <div>
+            <label for="username" class="block text-sm font-medium text-gray-700 mb-2"> Username * </label>
+            <input id="username" type="text" formControlName="username" class="input-field" 
+                   [class.border-red-500]="f['username'].invalid && f['username'].touched" placeholder="Choose a username" />
+            
+            @if (f['username'].invalid && f['username'].touched) {
+              <p class="text-red-500 text-sm mt-1">
+                @if (f['username'].errors?.['required']) { <span>Username is required</span> }
+                @if (f['username'].errors?.['minlength']) { <span>Minimum 3 characters</span> }
+              </p>
+            }
+          </div>
+  
+          <!-- Email -->
+          <div>
+            <label for="email" class="block text-sm font-medium text-gray-700 mb-2"> Email * </label>
+            <input id="email" type="email" formControlName="email" class="input-field" 
+                   [class.border-red-500]="f['email'].invalid && f['email'].touched" placeholder="your@email.com" />
+            
+            @if (f['email'].invalid && f['email'].touched) {
+              <p class="text-red-500 text-sm mt-1">
+                @if (f['email'].errors?.['required']) { <span>Email is required</span> }
+                @if (f['email'].errors?.['email']) { <span>Invalid email format</span> }
+              </p>
+            }
+          </div>
+  
+          <!-- Full Name -->
+          <div>
+            <label for="fullName" class="block text-sm font-medium text-gray-700 mb-2"> Full Name * </label>
+            <input id="fullName" type="text" formControlName="fullName" class="input-field" 
+                   [class.border-red-500]="f['fullName'].invalid && f['fullName'].touched" placeholder="John Doe" />
+            
+            @if (f['fullName'].invalid && f['fullName'].touched) {
+              <p class="text-red-500 text-sm mt-1"> Full name is required </p>
+            }
+          </div>
+  
+          <!-- Phone Number -->
+          <div>
+            <label for="phoneNumber" class="block text-sm font-medium text-gray-700 mb-2"> Phone Number </label>
+            <input id="phoneNumber" type="tel" formControlName="phoneNumber" class="input-field" 
+                   [class.border-red-500]="f['phoneNumber'].invalid && f['phoneNumber'].touched" placeholder="1234567890" />
+            
+            @if (f['phoneNumber'].invalid && f['phoneNumber'].touched) {
+              <p class="text-red-500 text-sm mt-1"> Invalid phone number (10 digits) </p>
+            }
+          </div>
+  
+          <!-- Password -->
+          <div class="md:col-span-2">
+            <label for="password" class="block text-sm font-medium text-gray-700 mb-2"> Password * </label>
+            <div class="relative">
+              <input id="password" [type]="showPassword ? 'text' : 'password'" formControlName="password" 
+                     class="input-field pr-10" [class.border-red-500]="f['password'].invalid && f['password'].touched" 
+                     placeholder="Choose a strong password" />
+              <button type="button" (click)="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700">
+                {{ showPassword ? '👁️' : '👁️‍🗨️' }}
+              </button>
+            </div>
+            
+            @if (f['password'].invalid && f['password'].touched) {
+              <p class="text-red-500 text-sm mt-1"> Password must be at least 6 characters </p>
+            }
+          </div>
+  
+          <!-- Role Selection -->
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium text-gray-700 mb-3"> I want to register as: * </label>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              
+              <label class="relative flex items-center p-4 border-2 rounded-lg cursor-pointer hover:border-primary-500 transition-colors" 
+                     [class.border-primary-500]="f['role'].value === Role.USER" 
+                     [class.bg-primary-50]="f['role'].value === Role.USER">
+                <input type="radio" formControlName="role" [value]="Role.USER" class="sr-only" />
+                <div class="flex-1">
+                  <p class="font-semibold text-gray-900">Customer</p>
+                  <p class="text-sm text-gray-600">Order food from restaurants</p>
+                </div>
+                @if (f['role'].value === Role.USER) {
+                  <span class="text-primary-600 text-2xl">✓</span>
+                }
+              </label>
+  
+              <label class="relative flex items-center p-4 border-2 rounded-lg cursor-pointer hover:border-primary-500 transition-colors" 
+                     [class.border-primary-500]="f['role'].value === Role.RESTAURANT_ADMIN" 
+                     [class.bg-primary-50]="f['role'].value === Role.RESTAURANT_ADMIN">
+                <input type="radio" formControlName="role" [value]="Role.RESTAURANT_ADMIN" class="sr-only" />
+                <div class="flex-1">
+                  <p class="font-semibold text-gray-900">Restaurant Owner</p>
+                  <p class="text-sm text-gray-600">Manage your restaurant</p>
+                </div>
+                @if (f['role'].value === Role.RESTAURANT_ADMIN) {
+                  <span class="text-primary-600 text-2xl">✓</span>
+                }
+              </label>
+            </div>
+          </div>
+        </div>
+  
+        <!-- Submit Button -->
+        <button type="submit" [disabled]="loading" class="btn-primary w-full mt-6">
+          @if (!loading) {
+            <span>Create Account</span>
+          } @else {
+            <span class="flex items-center justify-center">
+              <svg class="animate-spin h-5 w-5 mr-3" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              Creating account...
+            </span>
+          }
+        </button>
+      </form>
+  
+      <!-- Login Link -->
+      <div class="mt-6 text-center">
+        <p class="text-gray-600">
+          Already have an account? 
+          <a routerLink="/auth/login" class="text-primary-600 hover:text-primary-700 font-medium"> Sign in </a>
+        </p>
+      </div>
+    </div>
+  </div>

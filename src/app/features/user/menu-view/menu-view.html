@@ -1,0 +1,136 @@
+<!-- src/app/features/user/menu-view/menu-view.component.html -->
+
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <!-- Restaurant Header -->
+    @if (restaurant) {
+      <div class="card mb-8">
+        <div class="flex flex-col md:flex-row gap-6">
+          <img
+            [src]="restaurant.imageUrl || 'https://placehold.co/300x200?text=Restaurant'"
+            [alt]="restaurant.name"
+            class="w-full md:w-64 h-48 object-cover rounded-lg"
+          />
+          <div class="flex-1">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">{{ restaurant.name }}</h1>
+            <p class="text-gray-600 mb-4">{{ restaurant.description }}</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="flex items-center text-gray-600">
+                <span class="mr-2">⭐</span>
+                <span>{{ restaurant.rating || 'New' }} Rating</span>
+              </div>
+              <div class="flex items-center text-gray-600">
+                <span class="mr-2">🕒</span>
+                <span>{{ restaurant.openingTime }} - {{ restaurant.closingTime }}</span>
+              </div>
+              <div class="flex items-center text-gray-600">
+                <span class="mr-2">📍</span>
+                <span>{{ restaurant.address }}</span>
+              </div>
+              <div class="flex items-center text-gray-600">
+                <span class="mr-2">📞</span>
+                <span>{{ restaurant.phoneNumber }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  
+    <!-- Category Filter -->
+    <div class="mb-6 overflow-x-auto">
+      <div class="flex gap-3 pb-2">
+        @for (category of categories; track category) {
+          <button
+            (click)="filterByCategory(category)"
+            [class.bg-primary-600]="selectedCategory === category"
+            [class.text-white]="selectedCategory === category"
+            [class.bg-gray-200]="selectedCategory !== category"
+            [class.text-gray-700]="selectedCategory !== category"
+            class="px-6 py-2 rounded-full font-medium whitespace-nowrap hover:shadow-md transition-all duration-200"
+          >
+            {{ category }}
+          </button>
+        }
+      </div>
+    </div>
+  
+    <!-- Content States -->
+    @if (loading) {
+      <app-loader></app-loader>
+    } @else if (filteredMenuItems.length === 0) {
+      <!-- No Menu Items -->
+      <div class="text-center py-16">
+        <span class="text-6xl mb-4 block">🍽️</span>
+        <h3 class="text-2xl font-semibold text-gray-700 mb-2">No menu items available</h3>
+        <p class="text-gray-500">This category is currently empty</p>
+      </div>
+    } @else {
+      <!-- Menu Items Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        @for (item of filteredMenuItems; track item.id) {
+          <div class="card group hover:shadow-xl transition-shadow duration-300">
+            <!-- Item Image -->
+            <div class="relative h-48 -mx-6 -mt-6 mb-4 overflow-hidden rounded-t-xl">
+              <img
+                [src]="item.imageUrl || 'https://placehold.co/400x300?text=Food'"
+                [alt]="item.name"
+                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+              />
+              
+              @if (item.isVegetarian) {
+                <div class="absolute top-4 left-4 bg-green-500 text-white px-3 py-1 rounded-full text-sm font-medium">
+                  🌱 Veg
+                </div>
+              }
+  
+              <div class="absolute top-4 right-4 bg-white px-3 py-1 rounded-full text-sm font-medium text-gray-700">
+                {{ item.category }}
+              </div>
+            </div>
+  
+            <!-- Item Details -->
+            <div>
+              <h3 class="text-xl font-bold text-gray-900 mb-2">{{ item.name }}</h3>
+              <p class="text-gray-600 text-sm mb-4 line-clamp-2">{{ item.description }}</p>
+  
+              <div class="flex items-center justify-between">
+                <span class="text-2xl font-bold text-primary-600">₹{{ item.price }}</span>
+                
+                <button
+                  (click)="addToCart(item)"
+                  [disabled]="!item.isAvailable"
+                  class="btn-primary"
+                  [class.opacity-50]="!item.isAvailable"
+                  [class.cursor-not-allowed]="!item.isAvailable"
+                >
+                  @if (item.isAvailable) {
+                    <span>Add to Cart</span>
+                  } @else {
+                    <span>Unavailable</span>
+                  }
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  
+    <!-- Floating Cart Button -->
+    @if (cartCount > 0) {
+      <div class="fixed bottom-8 right-8 z-50">
+        <button (click)="goToCart()" 
+                class="bg-primary-600 text-white px-6 py-4 rounded-full shadow-lg hover:bg-primary-700 transition-all duration-200 flex items-center gap-3">
+          <span class="text-2xl">🛒</span>
+          <span class="font-bold">View Cart ({{ cartCount }})</span>
+        </button>
+      </div>
+    }
+  </div>
+
+  
+  
+  
+  
+  

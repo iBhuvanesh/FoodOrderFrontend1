@@ -1,0 +1,172 @@
+<!-- src/app/features/user/order-detail/order-detail.component.html -->
+
+<div class="max-w-4xl mx-auto px-4 py-8">
+    <!-- Loading State -->
+    @if (loading) {
+      <app-loader></app-loader>
+    }
+  
+    <!-- Order Details -->
+    @if (!loading && order) {
+      <!-- Back Button -->
+      <a routerLink="/user/orders" class="inline-flex items-center text-primary-600 hover:text-primary-700 font-medium mb-6">
+        <span class="mr-2">←</span> Back to Orders
+      </a>
+  
+      <!-- Order Header -->
+      <div class="card mb-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between mb-6">
+          <div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Order Details</h1>
+            <p class="text-gray-600">Order #{{ order.id }} • {{ order.orderDate | date:'medium' }}</p>
+          </div>
+          <span [class]="getStatusColor(order.status)" 
+                class="px-6 py-3 rounded-full text-lg font-bold mt-4 md:mt-0 inline-block text-center">
+            {{ order.status }}
+          </span>
+        </div>
+  
+        <!-- Progress Tracker (Only for non-cancelled orders) -->
+        @if (order.status !== OrderStatus.CANCELLED) {
+          <div class="mb-6">
+            <div class="relative">
+              <!-- Progress Bar -->
+              <div class="absolute top-6 left-0 right-0 h-1 bg-gray-200">
+                <div class="h-full bg-primary-600 transition-all duration-500"
+                     [style.width.%]="getOrderProgress(order.status)"></div>
+              </div>
+  
+              <!-- Status Steps -->
+              <div class="relative flex justify-between">
+                @for (step of getStatusSteps(); track step.label) {
+                  <div class="flex flex-col items-center">
+                    <div 
+                      [class.bg-primary-600]="isStepCompleted(step.status)"
+                      [class.text-white]="isStepCompleted(step.status)"
+                      [class.bg-gray-200]="!isStepCompleted(step.status)"
+                      [class.text-gray-400]="!isStepCompleted(step.status)"
+                      class="w-12 h-12 rounded-full flex items-center justify-center text-2xl mb-2 border-4 border-white shadow-md z-10 transition-all duration-300">
+                      {{ step.icon }}
+                    </div>
+                    <p class="text-xs text-center font-medium text-gray-600 max-w-[80px]">
+                      {{ step.label }}
+                    </p>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        } @else {
+          <!-- Cancelled Status -->
+          <div class="bg-red-50 border-2 border-red-200 rounded-lg p-4 mb-6">
+            <p class="text-red-800 font-semibold flex items-center gap-2">
+              <span class="text-2xl">❌</span>
+              This order has been cancelled
+            </p>
+          </div>
+        }
+      </div>
+  
+      <!-- Restaurant Info -->
+      <div class="card mb-6">
+        <h2 class="font-bold text-gray-900 text-xl mb-4">Restaurant Details</h2>
+        <div class="flex items-center gap-4">
+          <div class="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center text-3xl">
+            🍴
+          </div>
+          <div>
+            <h3 class="font-bold text-gray-900 text-lg">{{ order.restaurantName }}</h3>
+            <p class="text-sm text-gray-600">Restaurant ID: {{ order.restaurantId }}</p>
+          </div>
+        </div>
+      </div>
+  
+      <!-- Order Items -->
+      <div class="card mb-6">
+        <h2 class="font-bold text-gray-900 text-xl mb-4">Order Items</h2>
+        <div class="space-y-4">
+          @for (item of order.items; track item.id) {
+            <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-lg">
+              <img 
+                [src]="item.menuItemImage || 'https://placehold.co/80x80?text=Food'"
+                [alt]="item.menuItemName"
+                class="w-20 h-20 object-cover rounded-lg"
+              />
+              <div class="flex-1">
+                <h4 class="font-bold text-gray-900">{{ item.menuItemName }}</h4>
+                <p class="text-gray-600">₹{{ item.price }} × {{ item.quantity }}</p>
+              </div>
+              <p class="font-bold text-gray-900 text-lg">₹{{ item.subtotal }}</p>
+            </div>
+          }
+        </div>
+      </div>
+  
+      <!-- Delivery Information -->
+      <div class="card mb-6">
+        <h2 class="font-bold text-gray-900 text-xl mb-4">Delivery Information</h2>
+        <div class="space-y-3">
+          <div>
+            <p class="text-sm font-medium text-gray-700 mb-1">Delivery Address:</p>
+            <p class="text-gray-900">{{ order.deliveryAddress }}</p>
+          </div>
+          @if (order.specialInstructions) {
+            <div>
+              <p class="text-sm font-medium text-gray-700 mb-1">Special Instructions:</p>
+              <p class="text-gray-900">{{ order.specialInstructions }}</p>
+            </div>
+          }
+        </div>
+      </div>
+  
+      <!-- Payment Summary -->
+      <div class="card bg-gray-50">
+        <h2 class="font-bold text-gray-900 text-xl mb-4">Payment Summary</h2>
+        <div class="space-y-2">
+          <div class="flex justify-between text-gray-600">
+            <span>Items Total</span>
+            <span>₹{{ order.totalAmount }}</span>
+          </div>
+          <div class="flex justify-between text-gray-600">
+            <span>Delivery Fee</span>
+            <span>₹40</span>
+          </div>
+          <div class="flex justify-between text-gray-600">
+            <span>Taxes (5%)</span>
+            <span>₹{{ (order.totalAmount * 0.05).toFixed(2) }}</span>
+          </div>
+          <div class="border-t pt-2 mt-2">
+            <div class="flex justify-between text-2xl font-bold text-primary-600">
+              <span>Total Paid</span>
+              <span>₹{{ (order.totalAmount + 40 + order.totalAmount * 0.05).toFixed(2) }}</span>
+            </div>
+          </div>
+        </div>
+  
+        <!-- Action Buttons -->
+        @if (canCancelOrder(order.status)) {
+          <button 
+            (click)="cancelOrder()"
+            class="w-full mt-6 px-6 py-3 bg-red-100 text-red-700 rounded-lg font-semibold hover:bg-red-200 transition-colors">
+            Cancel Order
+          </button>
+        }
+  
+        <a 
+          [routerLink]="['/user/restaurants', order.restaurantId, 'menu']"
+          class="block w-full mt-3 px-6 py-3 bg-primary-600 text-white text-center rounded-lg font-semibold hover:bg-primary-700 transition-colors">
+          Order Again
+        </a>
+      </div>
+  
+      <!-- Timestamps -->
+      <div class="mt-6 text-center text-sm text-gray-500">
+        <p>Order placed: {{ order.orderDate | date:'full' }}</p>
+        <p>Last updated: {{ order.updatedAt | date:'full' }}</p>
+      </div>
+    }
+  </div>
+  
+  
+  
+  

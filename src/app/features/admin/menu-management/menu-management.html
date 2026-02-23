@@ -1,0 +1,169 @@
+<!-- src/app/features/admin/menu-management/menu-management.component.html -->
+
+<div class="p-8">
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-8">
+      <div>
+        <a routerLink="/admin/restaurants" 
+           class="inline-flex items-center text-primary-600 hover:text-primary-700 font-medium mb-2">
+          <span class="mr-2">←</span> Back to Restaurants
+        </a>
+        <h1 class="text-3xl font-bold text-gray-900 mb-1">
+          {{ restaurant?.name ?? 'Restaurant' }} - Menu Management
+        </h1>
+        <p class="text-gray-600">Manage your menu items and categories</p>
+      </div>
+      <a [routerLink]="['/admin/restaurants', restaurantId, 'menu', 'create']" 
+         class="btn-primary">
+        ➕ Add Menu Item
+      </a>
+    </div>
+  
+    <!-- Restaurant Info Card -->
+    @if (restaurant) {
+      <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+        <div class="flex items-center gap-6">
+          <img
+            [src]="restaurant.imageUrl || 'https://placehold.co/100x100?text=Restaurant'"
+            [alt]="restaurant.name"
+            class="w-24 h-24 object-cover rounded-lg"
+          />
+          <div class="flex-1">
+            <h2 class="text-xl font-bold text-gray-900 mb-2">{{ restaurant.name }}</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+              <div>
+                <span class="text-gray-600">Total Items:</span>
+                <span class="font-bold text-gray-900 ml-2">{{ menuItems.length }}</span>
+              </div>
+              <div>
+                <span class="text-gray-600">Categories:</span>
+                <span class="font-bold text-gray-900 ml-2">{{ categories.length - 1 }}</span>
+              </div>
+              <div>
+                <span class="text-gray-600">Active:</span>
+                <span class="font-bold text-green-600 ml-2">
+                  {{ getAvailableCount(true) }}
+                </span>
+              </div>
+              <div>
+                <span class="text-gray-600">Inactive:</span>
+                <span class="font-bold text-red-600 ml-2">
+                  {{ getAvailableCount(false) }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  
+    <!-- Category Filter -->
+    <div class="mb-6 overflow-x-auto">
+      <div class="flex gap-3 pb-2">
+        @for (category of categories; track category) {
+          <button
+            (click)="filterByCategory(category)"
+            [class.bg-primary-600]="selectedCategory === category"
+            [class.text-white]="selectedCategory === category"
+            [class.bg-gray-200]="selectedCategory !== category"
+            [class.text-gray-700]="selectedCategory !== category"
+            class="px-6 py-2 rounded-full font-medium whitespace-nowrap hover:shadow-md transition-all duration-200"
+          >
+            {{ category }}
+          </button>
+        }
+      </div>
+    </div>
+  
+    <!-- Content States -->
+    @if (loading) {
+      <app-loader></app-loader>
+    } @else if (filteredMenuItems.length === 0) {
+      <!-- No Menu Items -->
+      <div class="text-center py-16 bg-white rounded-xl shadow-md">
+        <span class="text-6xl mb-4 block">🍽️</span>
+        <h3 class="text-2xl font-semibold text-gray-700 mb-2">
+          {{ selectedCategory === 'All' ? 'No menu items yet' : 'No items in this category' }}
+        </h3>
+        <p class="text-gray-500 mb-6">
+          {{ selectedCategory === 'All' ? 'Add your first menu item to get started' : 'Try selecting a different category' }}
+        </p>
+        @if (selectedCategory === 'All') {
+          <a [routerLink]="['/admin/restaurants', restaurantId, 'menu', 'create']" 
+             class="btn-primary">
+            Add Menu Item
+          </a>
+        }
+      </div>
+    } @else {
+      <!-- Menu Items Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        @for (item of filteredMenuItems; track item.id) {
+          <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-shadow">
+            
+            <!-- Menu Item Image -->
+            <div class="relative h-48">
+              <img
+                [src]="item.imageUrl || 'https://placehold.co/400x300?text=Food'"
+                [alt]="item.name"
+                class="w-full h-full object-cover"
+              />
+              
+              <!-- Status Badge -->
+              <div class="absolute top-4 left-4">
+                <span class="px-3 py-1 rounded-full text-sm font-semibold"
+                      [class.bg-green-500]="item.isAvailable"
+                      [class.text-white]="item.isAvailable"
+                      [class.bg-red-500]="!item.isAvailable">
+                  {{ item.isAvailable ? 'Available' : 'Unavailable' }}
+                </span>
+              </div>
+  
+              <!-- Vegetarian Badge -->
+              @if (item.isVegetarian) {
+                <div class="absolute top-4 right-4">
+                  <span class="bg-green-500 text-white px-3 py-1 rounded-full text-sm font-semibold">
+                    🌱 Veg
+                  </span>
+                </div>
+              }
+  
+              <!-- Category Badge -->
+              <div class="absolute bottom-4 right-4">
+                <span class="bg-white px-3 py-1 rounded-full text-sm font-medium text-gray-700 shadow-md">
+                  {{ item.category }}
+                </span>
+              </div>
+            </div>
+  
+            <!-- Menu Item Details -->
+            <div class="p-6">
+              <h3 class="text-xl font-bold text-gray-900 mb-2">{{ item.name }}</h3>
+              <p class="text-gray-600 text-sm mb-4 line-clamp-2">{{ item.description }}</p>
+  
+              <div class="flex items-center justify-between mb-4">
+                <span class="text-2xl font-bold text-primary-600">₹{{ item.price }}</span>
+                <div class="flex items-center gap-2 text-xs text-gray-500">
+                  <span>Created: {{ item.createdAt | date:'short' }}</span>
+                </div>
+              </div>
+  
+              <!-- Action Buttons -->
+              <div class="grid grid-cols-2 gap-3">
+                <a [routerLink]="['/admin/restaurants', restaurantId, 'menu', item.id, 'edit']"
+                   class="btn-primary text-center text-sm py-2">
+                  ✏️ Edit
+                </a>
+                <button
+                  (click)="deleteMenuItem(item)"
+                  class="bg-red-100 text-red-700 px-4 py-2 rounded-lg font-medium hover:bg-red-200 transition-colors text-sm">
+                  🗑️ Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+  

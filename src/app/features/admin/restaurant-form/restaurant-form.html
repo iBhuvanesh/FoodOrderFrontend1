@@ -1,0 +1,191 @@
+<!-- src/app/features/admin/restaurant-form/restaurant-form.component.html -->
+
+<div class="p-8 max-w-3xl mx-auto">
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-gray-900 mb-2">
+        {{ isEditMode ? 'Edit Restaurant' : 'Create New Restaurant' }}
+      </h1>
+      <p class="text-gray-600">
+        {{ isEditMode ? 'Update your restaurant details' : 'Add a new restaurant to your business' }}
+      </p>
+    </div>
+  
+    <div class="bg-white rounded-xl shadow-md p-8">
+      <form [formGroup]="restaurantForm" (ngSubmit)="onSubmit()">
+        <div class="space-y-6">
+          
+          <!-- Restaurant Name -->
+          <div>
+            <label for="name" class="block text-sm font-medium text-gray-700 mb-2">
+              Restaurant Name *
+            </label>
+            <input
+              id="name"
+              type="text"
+              formControlName="name"
+              class="input-field"
+              [class.border-red-500]="f['name'].invalid && f['name'].touched"
+              placeholder="Enter restaurant name"
+            />
+            @if (f['name'].invalid && f['name'].touched) {
+              <p class="text-red-500 text-sm mt-1">
+                Restaurant name is required (max 100 characters)
+              </p>
+            }
+          </div>
+  
+          <!-- Description -->
+          <div>
+            <label for="description" class="block text-sm font-medium text-gray-700 mb-2">
+              Description
+            </label>
+            <textarea
+              id="description"
+              formControlName="description"
+              rows="4"
+              class="input-field"
+              placeholder="Describe your restaurant, cuisine, specialties..."
+            ></textarea>
+          </div>
+  
+          <!-- Address -->
+          <div>
+            <label for="address" class="block text-sm font-medium text-gray-700 mb-2">
+              Address *
+            </label>
+            <textarea
+              id="address"
+              formControlName="address"
+              rows="3"
+              class="input-field"
+              [class.border-red-500]="f['address'].invalid && f['address'].touched"
+              placeholder="Enter complete address"
+            ></textarea>
+            @if (f['address'].invalid && f['address'].touched) {
+              <p class="text-red-500 text-sm mt-1">
+                Address is required
+              </p>
+            }
+          </div>
+  
+          <!-- Phone Number -->
+          <div>
+            <label for="phoneNumber" class="block text-sm font-medium text-gray-700 mb-2">
+              Phone Number
+            </label>
+            <input
+              id="phoneNumber"
+              type="tel"
+              formControlName="phoneNumber"
+              class="input-field"
+              [class.border-red-500]="f['phoneNumber'].invalid && f['phoneNumber'].touched"
+              placeholder="1234567890"
+            />
+            @if (f['phoneNumber'].invalid && f['phoneNumber'].touched) {
+              <p class="text-red-500 text-sm mt-1">
+                Invalid phone number (10 digits required)
+              </p>
+            }
+          </div>
+  
+          <!-- Opening & Closing Time -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label for="openingTime" class="block text-sm font-medium text-gray-700 mb-2">
+                Opening Time *
+              </label>
+              <input
+                id="openingTime"
+                type="time"
+                formControlName="openingTime"
+                class="input-field"
+                [class.border-red-500]="f['openingTime'].invalid && f['openingTime'].touched"
+              />
+              @if (f['openingTime'].invalid && f['openingTime'].touched) {
+                <p class="text-red-500 text-sm mt-1">
+                  Opening time is required
+                </p>
+              }
+            </div>
+  
+            <div>
+              <label for="closingTime" class="block text-sm font-medium text-gray-700 mb-2">
+                Closing Time *
+              </label>
+              <input
+                id="closingTime"
+                type="time"
+                formControlName="closingTime"
+                class="input-field"
+                [class.border-red-500]="f['closingTime'].invalid && f['closingTime'].touched"
+              />
+              @if (f['closingTime'].invalid && f['closingTime'].touched) {
+                <p class="text-red-500 text-sm mt-1">
+                  Closing time is required
+                </p>
+              }
+            </div>
+          </div>
+  
+          <!-- Image URL -->
+          <div>
+            <label for="imageUrl" class="block text-sm font-medium text-gray-700 mb-2">
+              Image URL
+            </label>
+            <input
+              id="imageUrl"
+              type="url"
+              formControlName="imageUrl"
+              class="input-field"
+              placeholder="https://example.com/image.jpg"
+            />
+            <p class="text-gray-500 text-sm mt-1">Enter a URL for your restaurant's image</p>
+          </div>
+  
+          <!-- Image Preview -->
+          @if (f['imageUrl'].value) {
+            <div class="mt-4">
+              <p class="text-sm font-medium text-gray-700 mb-2">Image Preview:</p>
+              <img
+                [src]="f['imageUrl'].value"
+                alt="Restaurant preview"
+                class="w-full h-48 object-cover rounded-lg"
+                (error)="f['imageUrl'].setErrors({invalid: true})"
+              />
+            </div>
+          }
+        </div>
+  
+        <!-- Action Buttons -->
+        <div class="flex gap-4 mt-8 pt-6 border-t">
+          <button
+            type="submit"
+            [disabled]="loading || restaurantForm.invalid"
+            class="btn-primary flex-1"
+          >
+            @if (!loading) {
+              <span>{{ isEditMode ? 'Update Restaurant': 'Create Restaurant' }}</span>
+            } @else {
+              <span class="flex items-center justify-center">
+                <svg class="animate-spin h-5 w-5 mr-3" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                {{ isEditMode ? 'Updating...' : 'Creating...' }}
+              </span>
+            }
+          </button>
+  
+          <button
+            type="button"
+            (click)="cancel()"
+            [disabled]="loading"
+            class="btn-secondary flex-1"
+          >
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  

@@ -1,0 +1,165 @@
+<!-- src/app/features/admin/order-management/order-management.component.html -->
+
+<div class="p-8">
+    <!-- Header -->
+    <div class="mb-8">
+      <a routerLink="/admin/restaurants"
+         class="inline-flex items-center text-primary-600 hover:text-primary-700 font-medium mb-2">
+        <span class="mr-2">←</span> Back to Restaurants
+      </a>
+      <h1 class="text-3xl font-bold text-gray-900 mb-1">
+        {{ restaurant?.name ?? 'Restaurant' }} - Order Management
+      </h1>
+      <p class="text-gray-600">Manage and track your orders</p>
+    </div>
+  
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4 mb-8">
+      <div class="bg-white rounded-lg shadow-md p-4 text-center">
+        <p class="text-2xl font-bold text-gray-900">{{ getOrderStats().total }}</p>
+        <p class="text-xs text-gray-600">Total</p>
+      </div>
+      <div class="bg-yellow-50 rounded-lg shadow-md p-4 text-center">
+        <p class="text-2xl font-bold text-yellow-800">{{ getOrderStats().pending }}</p>
+        <p class="text-xs text-yellow-700">Pending</p>
+      </div>
+      <div class="bg-blue-50 rounded-lg shadow-md p-4 text-center">
+        <p class="text-2xl font-bold text-blue-800">{{ getOrderStats().confirmed }}</p>
+        <p class="text-xs text-blue-700">Confirmed</p>
+      </div>
+      <div class="bg-purple-50 rounded-lg shadow-md p-4 text-center">
+        <p class="text-2xl font-bold text-purple-800">{{ getOrderStats().preparing }}</p>
+        <p class="text-xs text-purple-700">Preparing</p>
+      </div>
+      <div class="bg-indigo-50 rounded-lg shadow-md p-4 text-center">
+        <p class="text-2xl font-bold text-indigo-800">{{ getOrderStats().outForDelivery }}</p>
+        <p class="text-xs text-indigo-700">Delivery</p>
+      </div>
+      <div class="bg-green-50 rounded-lg shadow-md p-4 text-center">
+        <p class="text-2xl font-bold text-green-800">{{ getOrderStats().delivered }}</p>
+        <p class="text-xs text-green-700">Delivered</p>
+      </div>
+      <div class="bg-red-50 rounded-lg shadow-md p-4 text-center">
+        <p class="text-2xl font-bold text-red-800">{{ getOrderStats().cancelled }}</p>
+        <p class="text-xs text-red-700">Cancelled</p>
+      </div>
+      <div class="bg-primary-50 rounded-lg shadow-md p-4 text-center">
+        <p class="text-xl font-bold text-primary-800">₹{{ getOrderStats().totalRevenue.toFixed(0) }}</p>
+        <p class="text-xs text-primary-700">Revenue</p>
+      </div>
+    </div>
+  
+    <!-- Status Filter -->
+    <div class="mb-6 overflow-x-auto">
+      <div class="flex gap-3 pb-2">
+        @for (status of statusOptions; track status) {
+          <button
+            (click)="selectStatus(status)"
+            [class.bg-primary-600]="selectedStatus === status"
+            [class.text-white]="selectedStatus === status"
+            [class.bg-gray-200]="selectedStatus !== status"
+            [class.text-gray-700]="selectedStatus !== status"
+            class="px-6 py-2 rounded-full font-medium whitespace-nowrap hover:shadow-md transition-all duration-200"
+          >
+            {{ status }}
+          </button>
+        }
+      </div>
+    </div>
+  
+    <!-- Content States -->
+    @if (loading) {
+      <app-loader></app-loader>
+    } @else if (filteredOrders.length === 0) {
+      <div class="text-center py-16 bg-white rounded-xl shadow-md">
+        <span class="text-6xl mb-4 block">📦</span>
+        <h3 class="text-2xl font-semibold text-gray-700 mb-2">No orders found</h3>
+        <p class="text-gray-500">
+          {{ selectedStatus === 'ALL' ? 'No orders yet' : 'No orders with this status' }}
+        </p>
+      </div>
+    } @else {
+      <div class="space-y-4">
+        @for (order of filteredOrders; track order.id) {
+          <div class="bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition-shadow">
+            <!-- Order Header -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between mb-4 pb-4 border-b border-gray-200">
+              <div>
+                <div class="flex items-center gap-3 mb-2">
+                  <h3 class="text-xl font-bold text-gray-900">Order #{{ order.id }}</h3>
+                  <span [class]="getStatusColor(order.status)" 
+                        class="px-3 py-1 rounded-full text-sm font-semibold">
+                    {{ order.status }}
+                  </span>
+                </div>
+                <p class="text-sm text-gray-600">{{ order.userName }} • {{ order.orderDate | date:'medium' }}</p>
+              </div>
+              <p class="text-2xl font-bold text-primary-600 mt-3 md:mt-0">₹{{ order.totalAmount }}</p>
+            </div>
+  
+            <!-- Order Items -->
+            <div class="mb-4">
+              <h4 class="font-semibold text-gray-700 mb-3">Items:</h4>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                @for (item of order.items; track item.id) {
+                  <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                    <img 
+                      [src]="item.menuItemImage || 'https://placehold.co/50x50?text=Food'"
+                      [alt]="item.menuItemName"
+                      class="w-12 h-12 object-cover rounded-lg"
+                    />
+                    <div class="flex-1">
+                      <p class="font-medium text-gray-900 text-sm">{{ item.menuItemName }}</p>
+                      <p class="text-xs text-gray-600">{{ item.quantity }} × ₹{{ item.price }}</p>
+                    </div>
+                    <p class="font-bold text-gray-900">₹{{ item.subtotal }}</p>
+                  </div>
+                }
+              </div>
+            </div>
+  
+            <!-- Delivery Address -->
+            <div class="mb-4 p-3 bg-blue-50 rounded-lg">
+              <p class="text-sm font-medium text-gray-700 mb-1">📍 Delivery Address:</p>
+              <p class="text-sm text-gray-900">{{ order.deliveryAddress }}</p>
+              @if (order.specialInstructions) {
+                <p class="text-sm text-gray-600 mt-2">
+                  <span class="font-medium">📝 Instructions:</span> {{ order.specialInstructions }}
+                </p>
+              }
+            </div>
+  
+            <!-- Actions -->
+            <div class="flex flex-col md:flex-row gap-3 pt-4 border-t border-gray-200">
+              @if (canUpdateStatus(order.status) && getNextStatus(order.status)) {
+                <button
+                  (click)="updateOrderStatus(order, getNextStatus(order.status)!)"
+                  class="btn-primary flex-1"
+                >
+                  Update to {{ getNextStatus(order.status) }}
+                </button>
+              }
+              
+              @if (canUpdateStatus(order.status)) {
+                <button
+                  (click)="updateOrderStatus(order, OrderStatus.CANCELLED)"
+                  class="bg-red-100 text-red-700 px-6 py-2 rounded-lg font-medium hover:bg-red-200 transition-colors flex-1"
+                >
+                  Cancel Order
+                </button>
+              } @else {
+                <div class="text-center text-gray-500 italic py-2 flex-1">
+                  Order {{ order.status.toLowerCase() }}
+                </div>
+              }
+            </div>
+  
+            <p class="text-xs text-gray-500 text-right mt-3">
+              Last updated: {{ order.updatedAt | date:'short' }}
+            </p>
+          </div>
+        }
+      </div>
+    }
+  </div>
+  

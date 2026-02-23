@@ -1,0 +1,157 @@
+<!-- src/app/shared/components/navbar/navbar.component.html -->
+
+<nav class="bg-white shadow-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-16">
+        <!-- Logo -->
+        <div class="flex items-center">
+          <a routerLink="/" class="flex items-center space-x-2">
+            <span class="text-2xl">🍕</span>
+            <span class="text-xl font-bold text-gray-900">FoodOrder</span>
+          </a>
+        </div>
+  
+        <!-- Desktop Navigation -->
+        <div class="hidden md:flex items-center space-x-8">
+          @if (currentUser$ | async; as user) {
+            <!-- User Links -->
+            <a routerLink="/user/restaurants" 
+               routerLinkActive="text-primary-600"
+               class="text-gray-700 hover:text-primary-600 font-medium transition-colors">
+              Restaurants
+            </a>
+            
+            <a routerLink="/user/orders" 
+               routerLinkActive="text-primary-600"
+               class="text-gray-700 hover:text-primary-600 font-medium transition-colors">
+              My Orders
+            </a>
+  
+            <!-- Cart Icon -->
+            <a routerLink="/user/cart" 
+               routerLinkActive="text-primary-600"
+               class="relative text-gray-700 hover:text-primary-600 transition-colors font-medium">
+               Cart
+              <span class="text-2xl">🛒</span>
+              
+              @if (cartCount > 0) {
+                <span class="absolute -top-2 -right-2 bg-primary-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-bold">
+                  {{ cartCount }}
+                </span>
+              } 
+  
+            </a>
+  
+            <!-- Admin Link -->
+            @if (user.role === Role.RESTAURANT_ADMIN) {
+              <a routerLink="/admin/dashboard" 
+                 class="text-gray-700 hover:text-primary-600 font-medium transition-colors">
+                Admin Panel
+              </a>
+            }
+  
+            <!-- User Menu -->
+            <div class="relative">
+              <button (click)="toggleMenu()" 
+                      class="flex items-center space-x-2 text-gray-700 hover:text-primary-600 font-medium">
+                <span class="text-2xl">👤</span>
+                <span>{{ user.username }}</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+              </button>
+  
+              <!-- Dropdown Menu -->
+              @if (isMenuOpen) {
+                <div class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2 border border-gray-200">
+                  <a routerLink="/user/profile" 
+                     (click)="toggleMenu()"
+                     class="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors">
+                    Profile
+                  </a>
+                  <button (click)="logout(); toggleMenu()" 
+                          class="w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors">
+                    Logout
+                  </button>
+                </div>
+              }
+            </div>
+          } @else {
+            <!-- Guest Links -->
+            <a routerLink="/auth/login" 
+               class="text-gray-700 hover:text-primary-600 font-medium transition-colors">
+              Login
+            </a>
+            <a routerLink="/auth/register" 
+               class="btn-primary">
+              Sign Up
+            </a>
+          }
+        </div>
+  
+        <!-- Mobile Menu Button -->
+        <div class="md:hidden flex items-center">
+          <button (click)="toggleMenu()" class="text-gray-700">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              @if (!isMenuOpen) {
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+              } @else {
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              }
+            </svg>
+          </button>
+        </div>
+      </div>
+  
+      <!-- Mobile Menu -->
+      @if (isMenuOpen) {
+        <div class="md:hidden pb-4">
+          @if (currentUser$ | async; as user) {
+            <a routerLink="/user/restaurants" 
+               (click)="toggleMenu()"
+               class="block py-2 text-gray-700 hover:text-primary-600">
+              Restaurants
+            </a>
+            <a routerLink="/user/orders" 
+               (click)="toggleMenu()"
+               class="block py-2 text-gray-700 hover:text-primary-600">
+              My Orders
+            </a>
+            <a routerLink="/user/cart" 
+               (click)="toggleMenu()"
+               class="block py-2 text-gray-700 hover:text-primary-600">
+              Cart ({{ cartCount }})
+            </a>
+            @if (user.role === Role.RESTAURANT_ADMIN) {
+              <a routerLink="/admin/dashboard" 
+                 (click)="toggleMenu()"
+                 class="block py-2 text-gray-700 hover:text-primary-600">
+                Admin Panel
+              </a>
+            }
+            <button (click)="logout(); toggleMenu()" 
+                    class="block w-full text-left py-2 text-gray-700 hover:text-primary-600">
+              Logout
+            </button>
+          } @else {
+            <a routerLink="/auth/login" 
+               (click)="toggleMenu()"
+               class="block py-2 text-gray-700 hover:text-primary-600">
+              Login
+            </a>
+            <a routerLink="/auth/register" 
+               (click)="toggleMenu()"
+               class="block py-2 text-gray-700 hover:text-primary-600">
+              Sign Up
+            </a>
+          }
+        </div>
+      }
+    </div>
+  </nav>
+
+  
+  
+  
+  
+  

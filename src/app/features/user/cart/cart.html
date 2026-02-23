@@ -1,0 +1,184 @@
+<!-- src/app/features/user/cart/cart.component.html -->
+
+<div class="max-w-4xl mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold text-gray-900 mb-8">Shopping Cart</h1>
+  
+    @if (!cart || cart.items.length === 0) {
+      <!-- Empty Cart -->
+      <div class="text-center py-16">
+        <span class="text-6xl mb-4 block">🛒</span>
+        <h3 class="text-2xl font-semibold text-gray-700 mb-2">Your cart is empty</h3>
+        <p class="text-gray-500 mb-6">Add some delicious items to get started!</p>
+        <button (click)="continueShopping()" class="btn-primary">
+          Browse Restaurants
+        </button>
+      </div>
+    } @else {
+      <!-- Cart Items -->
+      <div>
+        <!-- Restaurant Info -->
+        <div class="card mb-6 bg-primary-50 border-2 border-primary-200">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-xl font-bold text-gray-900">{{ cart.restaurantName }}</h2>
+              <p class="text-sm text-gray-600">{{ cart.items.length }} items</p>
+            </div>
+            <button (click)="clearCart()" class="text-red-600 hover:text-red-700 font-medium text-sm">
+              Clear Cart
+            </button>
+          </div>
+        </div>
+  
+        <!-- Cart Items List -->
+        <div class="space-y-4 mb-6">
+          @for (item of cart.items; track item.menuItem.id) {
+            <div class="card">
+              <div class="flex gap-4">
+                <!-- Item Image -->
+                <img
+                  [src]="item.menuItem.imageUrl || 'https://placehold.co/100x100?text=Food'"
+                  [alt]="item.menuItem.name"
+                  class="w-24 h-24 object-cover rounded-lg"
+                />
+  
+                <!-- Item Details -->
+                <div class="flex-1">
+                  <div class="flex justify-between items-start mb-2">
+                    <div>
+                      <h3 class="font-bold text-gray-900">{{ item.menuItem.name }}</h3>
+                      <p class="text-sm text-gray-600 line-clamp-1">{{ item.menuItem.description }}</p>
+                      <p class="text-primary-600 font-semibold mt-1">₹{{ item.menuItem.price }}</p>
+                    </div>
+                    <button (click)="removeItem(item)" class="text-red-600 hover:text-red-700">
+                      <span class="text-xl">🗑️</span>
+                    </button>
+                  </div>
+  
+                  <!-- Quantity Controls -->
+                  <div class="flex items-center gap-4">
+                    <div class="flex items-center border border-gray-300 rounded-lg">
+                      <button
+                        (click)="updateQuantity(item, -1)"
+                        class="px-3 py-1 hover:bg-gray-100 transition-colors"
+                      >
+                        −
+                      </button>
+                      <span class="px-4 py-1 font-semibold">{{ item.quantity }}</span>
+                      <button
+                        (click)="updateQuantity(item, 1)"
+                        class="px-3 py-1 hover:bg-gray-100 transition-colors"
+                      >
+                        +
+                      </button>
+                    </div>
+                    <span class="text-gray-600 text-sm">
+                      Subtotal: <span class="font-bold text-gray-900">₹{{ item.subtotal }}</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+  
+        <!-- Order Summary -->
+        <div class="card bg-gray-50">
+          <h3 class="font-bold text-gray-900 mb-4">Order Summary</h3>
+          
+          <div class="space-y-2 mb-4">
+            <div class="flex justify-between text-gray-600">
+              <span>Items Total</span>
+              <span>₹{{ cart.totalAmount }}</span>
+            </div>
+            <div class="flex justify-between text-gray-600">
+              <span>Delivery Fee</span>
+              <span>₹40</span>
+            </div>
+            <div class="flex justify-between text-gray-600">
+              <span>Taxes</span>
+              <span>₹{{ (cart.totalAmount * 0.05).toFixed(2) }}</span>
+            </div>
+            <div class="border-t pt-2 mt-2">
+              <div class="flex justify-between font-bold text-xl text-gray-900">
+                <span>Total</span>
+                <span>₹{{ (cart.totalAmount + 40 + cart.totalAmount * 0.05).toFixed(2) }}</span>
+              </div>
+            </div>
+          </div>
+  
+          <!-- Checkout Section -->
+          @if (!showCheckoutForm) {
+            <button
+              (click)="toggleCheckoutForm()"
+              class="btn-primary w-full"
+            >
+              Proceed to Checkout
+            </button>
+          } @else {
+            <!-- Checkout Form -->
+            <div class="mt-4 pt-4 border-t">
+              <h4 class="font-semibold text-gray-900 mb-4">Delivery Details</h4>
+              
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">
+                    Delivery Address *
+                  </label>
+                  <textarea
+                    [(ngModel)]="deliveryAddress"
+                    rows="3"
+                    class="input-field"
+                    placeholder="Enter your complete delivery address"
+                  ></textarea>
+                </div>
+  
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">
+                    Special Instructions (Optional)
+                  </label>
+                  <textarea
+                    [(ngModel)]="specialInstructions"
+                    rows="2"
+                    class="input-field"
+                    placeholder="Any special requests? (e.g., extra spicy, no onions)"
+                  ></textarea>
+                </div>
+  
+                <div class="flex gap-3">
+                  <button
+                    (click)="placeOrder()"
+                    [disabled]="loading || !deliveryAddress.trim()"
+                    class="btn-primary flex-1"
+                  >
+                    @if (!loading) {
+                      <span>Place Order</span>
+                    } @else {
+                      <span class="flex items-center justify-center">
+                        <svg class="animate-spin h-5 w-5 mr-3" viewBox="0 0 24 24">
+                          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle>
+                          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        Placing order...
+                      </span>
+                    }
+                  </button>
+                  <button
+                    (click)="toggleCheckoutForm()"
+                    [disabled]="loading"
+                    class="btn-secondary"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+  
+  
+  
+  
+  
